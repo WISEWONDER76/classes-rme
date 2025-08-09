@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 RME Fun Quiz! 🌟</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* Bright Green */
+            --secondary-color: #FFEB3B; /* Sunny Yellow */
+            --accent-color: #2196F3; /* Sky Blue */
+            --text-color: #333;
+            --background-color: #E8F5E9; /* Light Green Background */
+            --card-background: #FFFFFF;
+            --button-hover: #1976D2; /* Darker Blue */
+            --button-shadow: rgba(0, 0, 0, 0.2);
+            --correct-glow: #8BC34A; /* Light Green for Correct */
+            --incorrect-glow: #F44336; /* Red for Incorrect */
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, var(--background-color) 0%, #C8E6C9 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: var(--card-background);
+            padding: 30px;
+            border-radius: 30px; /* More rounded */
+            box-shadow: 0 15px 30px var(--button-shadow); /* Bigger shadow */
+            width: 100%;
+            max-width: 750px; /* Slightly wider */
+            text-align: center;
+            transition: all 0.5s ease-in-out;
+            transform-origin: center;
+            border: 5px solid var(--primary-color); /* Green border */
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--primary-color);
+            font-size: 3.5em; /* Larger heading */
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--accent-color);
+            font-size: 2.2em;
+            margin-bottom: 25px;
+        }
+
+        .intro, .question-container, .results {
+            animation: slideIn 0.8s forwards;
+            padding: 20px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-top: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 1.4em;
+            margin-bottom: 12px;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        .input-group input {
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #ddd;
+            border-radius: 15px; /* Rounded input */
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+        }
+
+        .quiz-button {
+            padding: 18px 35px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 30px; /* Super rounded */
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            margin: 8px;
+            box-shadow: 0 6px 10px var(--button-shadow); /* Bigger shadow */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quiz-button:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150%;
+            height: 150%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.5s ease-out;
+        }
+
+        .quiz-button:hover:before {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .quiz-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .question-text {
+            font-size: 1.8em; /* Larger question text */
+            margin-bottom: 40px;
+            min-height: 120px; /* Ensure enough space */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background-color: var(--secondary-color); /* Yellow background */
+            color: #616161; /* Darker text for contrast */
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.1);
+            border: 3px dashed var(--primary-color); /* Dashed border for fun */
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            gap: 20px; /* More space between options */
+            margin-bottom: 30px;
+        }
+
+        .option-button {
+            background-color: #E0F7FA; /* Lightest Blue */
+            color: var(--text-color);
+            border: 3px solid var(--accent-color); /* Blue border */
+            font-size: 1.2em; /* Larger option text */
+            padding: 18px;
+            border-radius: 25px; /* Very rounded */
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+        }
+
+        .option-button:hover {
+            background-color: #B2EBF2; /* Lighter Blue */
+            transform: scale(1.03);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct-glow);
+            border-color: var(--correct-glow);
+            color: #fff;
+            animation: pulseCorrect 0.7s forwards;
+        }
+
+        .option-button.incorrect {
+            background-color: var(--incorrect-glow);
+            border-color: var(--incorrect-glow);
+            color: #fff;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 195, 74, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(139, 195, 74, 0); }
+            100% { transform: scale(1); }
+        }
+        
+        .skip-button {
+            background-color: #9E9E9E; /* Grey */
+            color: #fff;
+        }
+        
+        .skip-button:hover {
+            background-color: #616161;
+        }
+        
+        .result-score {
+            font-family: 'Fredoka One', cursive;
+            font-size: 4em; /* Very large score */
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+            animation: bounceIn 1.2s;
+        }
+        
+        .result-comment {
+            font-size: 1.8em; /* Larger comment */
+            color: var(--text-color);
+            font-weight: bold;
+            min-height: 60px;
+            margin-bottom: 30px;
+        }
+
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-40px); }
+            60% { transform: translateY(-20px); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-15px); }
+            40%, 80% { transform: translateX(15px); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            h2 {
+                font-size: 1.6em;
+            }
+            .question-text {
+                font-size: 1.4em;
+                min-height: 100px;
+            }
+            .option-button, .quiz-button {
+                font-size: 1em;
+                padding: 12px 20px;
+            }
+            .result-score {
+                font-size: 3em;
+            }
+            .result-comment {
+                font-size: 1.3em;
+            }
+            .quiz-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Intro Section -->
+        <div class="intro" id="intro-section">
+            <h1>🌈 RME Knowledge Quest! 📚</h1>
+            <h2>Get ready to explore God's creation!</h2>
+            <div class="input-group">
+                <label for="nameInput">What's your awesome name, future RME expert?</label>
+                <input type="text" id="nameInput" placeholder="Your Name Here">
+            </div>
+            <button class="quiz-button" onclick="startQuiz()">🚀 Start My Adventure!</button>
+        </div>
+
+        <!-- Question Section -->
+        <div class="question-container hidden" id="question-section">
+            <h2 id="question-number">Question 1</h2>
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options-container"></div>
+            <button class="quiz-button skip-button" onclick="skipQuestion()">⏩ Skip Question</button>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results hidden" id="results-section">
+            <h2>🎉 Quiz Completed! 🎉</h2>
+            <p>Your Score:</p>
+            <div class="result-score" id="final-score"></div>
+            <p class="result-comment" id="score-comment"></p>
+            <button class="quiz-button" onclick="window.location.reload()">🔄 Play Again!</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            "questions": [
+                {
+                    "question": "Who is considered the Creator of the universe according to the RME topics?",
+                    "answerOptions": [
+                        {"text": "The angels", "isCorrect": false},
+                        {"text": "Humankind", "isCorrect": false},
+                        {"text": "God", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What does the phrase 'God as the Creator' mean?",
+                    "answerOptions": [
+                        {"text": "God is the greatest king on Earth.", "isCorrect": false},
+                        {"text": "God is the one who made everything that exists.", "isCorrect": true},
+                        {"text": "God is the oldest person in the world.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is a major difference between humans and other creatures?",
+                    "answerOptions": [
+                        {"text": "Humans can walk and run.", "isCorrect": false},
+                        {"text": "Humans have the ability to think and reason.", "isCorrect": true},
+                        {"text": "Humans need to eat and sleep.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is an example of a negative effect of human activity on the environment?",
+                    "answerOptions": [
+                        {"text": "Planting trees", "isCorrect": false},
+                        {"text": "Littering and pollution", "isCorrect": true},
+                        {"text": "Cleaning up a park", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way humans can show appreciation for the uniqueness of animals?",
+                    "answerOptions": [
+                        {"text": "By destroying their habitats", "isCorrect": false},
+                        {"text": "By treating them with care and respect", "isCorrect": true},
+                        {"text": "By only caring for pet animals", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Why is it important to protect the environment?",
+                    "answerOptions": [
+                        {"text": "Only for humans to live comfortably", "isCorrect": false},
+                        {"text": "Because it is God's creation and our home", "isCorrect": true},
+                        {"text": "To make the world look better for photos", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which human activity leads to deforestation?",
+                    "answerOptions": [
+                        {"text": "Planting new trees", "isCorrect": false},
+                        {"text": "Cutting down trees for farming or building", "isCorrect": true},
+                        {"text": "Throwing rubbish into a bin", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is an important responsibility that comes with being created in God's image?",
+                    "answerOptions": [
+                        {"text": "Having power to do whatever we want.", "isCorrect": false},
+                        {"text": "To be stewards and care for creation.", "isCorrect": true},
+                        {"text": "To be more important than other humans.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to show respect for God's creation?",
+                    "answerOptions": [
+                        {"text": "Wasting food and water", "isCorrect": false},
+                        {"text": "Using plastic bags for everything", "isCorrect": false},
+                        {"text": "Conserving water and electricity", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "Which human activity can cause animals to lose their homes?",
+                    "answerOptions": [
+                        {"text": "Recycling plastic bottles", "isCorrect": false},
+                        {"text": "Building new roads and houses", "isCorrect": true},
+                        {"text": "Putting rubbish in the bin", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "According to the RME syllabus, what is one special characteristic of humans that other creatures do not have?",
+                    "answerOptions": [
+                        {"text": "They can feel pain.", "isCorrect": false},
+                        {"text": "They can use spoken language to communicate complex ideas.", "isCorrect": true},
+                        {"text": "They can run very fast.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What happens when too many trees are cut down?",
+                    "answerOptions": [
+                        {"text": "The air becomes cleaner.", "isCorrect": false},
+                        {"text": "Animals will have more food.", "isCorrect": false},
+                        {"text": "Soil erosion can increase.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to reduce waste and help the environment?",
+                    "answerOptions": [
+                        {"text": "Throwing all rubbish in one place.", "isCorrect": false},
+                        {"text": "Burning all rubbish.", "isCorrect": false},
+                        {"text": "Sorting rubbish into different bins for recycling.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is the primary message of 'B4 1.1.2. Appreciate the uniqueness of humankind and other creatures'?",
+                    "answerOptions": [
+                        {"text": "That humans are much more important than other creatures.", "isCorrect": false},
+                        {"text": "That we should value and respect the differences in all living things.", "isCorrect": true},
+                        {"text": "That all creatures are exactly the same and have no differences.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one harmful effect of air pollution caused by human activities?",
+                    "answerOptions": [
+                        {"text": "It makes the sky more colourful.", "isCorrect": false},
+                        {"text": "It can cause breathing problems for people and animals.", "isCorrect": true},
+                        {"text": "It helps plants to grow faster.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is a major way human activities affect water bodies like rivers and seas?",
+                    "answerOptions": [
+                        {"text": "By building more bridges over them.", "isCorrect": false},
+                        {"text": "By throwing rubbish and chemical waste into them.", "isCorrect": true},
+                        {"text": "By swimming in them.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What does it mean to be a 'steward' of the environment?",
+                    "answerOptions": [
+                        {"text": "To own all parts of the environment.", "isCorrect": false},
+                        {"text": "To be a caretaker and protector of God's creation.", "isCorrect": true},
+                        {"text": "To use up all the resources for ourselves.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can human activity affect animals' food sources?",
+                    "answerOptions": [
+                        {"text": "By protecting endangered species.", "isCorrect": false},
+                        {"text": "By overfishing and hunting too much.", "isCorrect": true},
+                        {"text": "By creating animal parks and reserves.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these shows a human appreciating the uniqueness of a plant?",
+                    "answerOptions": [
+                        {"text": "Cutting the plant down to build a fire.", "isCorrect": false},
+                        {"text": "Watering and caring for the plant so it can grow.", "isCorrect": true},
+                        {"text": "Ignoring the plant and letting it die.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one positive effect of human activities on the environment?",
+                    "answerOptions": [
+                        {"text": "Burning fossil fuels", "isCorrect": false},
+                        {"text": "Throwing waste into a river", "isCorrect": false},
+                        {"text": "Cleaning up a beach", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "How is a fish unique from a human?",
+                    "answerOptions": [
+                        {"text": "It can breathe on land.", "isCorrect": false},
+                        {"text": "It can live and breathe underwater.", "isCorrect": true},
+                        {"text": "It needs food to survive.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way to reduce the amount of waste we produce?",
+                    "answerOptions": [
+                        {"text": "Buy things with a lot of packaging.", "isCorrect": false},
+                        {"text": "Reuse items like plastic containers and glass jars.", "isCorrect": true},
+                        {"text": "Throw away old items instead of repairing them.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is a negative effect of air pollution on plants and trees?",
+                    "answerOptions": [
+                        {"text": "It helps them to grow bigger and stronger.", "isCorrect": false},
+                        {"text": "It can cause acid rain, which harms their leaves and roots.", "isCorrect": true},
+                        {"text": "It attracts more helpful insects to them.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to conserve water at home?",
+                    "answerOptions": [
+                        {"text": "Leaving the tap running while brushing your teeth.", "isCorrect": false},
+                        {"text": "Taking longer showers.", "isCorrect": false},
+                        {"text": "Using a bucket of water to wash your car instead of a hose.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "Which of these is a creature that is unique from humans because it can fly?",
+                    "answerOptions": [
+                        {"text": "A cow", "isCorrect": false},
+                        {"text": "An elephant", "isCorrect": false},
+                        {"text": "A bird", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is one way that human farming activities can harm the environment?",
+                    "answerOptions": [
+                        {"text": "Using too many chemicals on crops.", "isCorrect": true},
+                        {"text": "Planting trees to create a new forest.", "isCorrect": false},
+                        {"text": "Using farming methods that do not harm the soil.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Why is it important to protect endangered species?",
+                    "answerOptions": [
+                        {"text": "Because they are all dangerous to humans.", "isCorrect": false},
+                        {"text": "Because each species is a unique part of God's creation.", "isCorrect": true},
+                        {"text": "Because they make good pets.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can human actions lead to soil erosion?",
+                    "answerOptions": [
+                        {"text": "By adding fertilizer to the soil.", "isCorrect": false},
+                        {"text": "By planting crops and covering the soil.", "isCorrect": false},
+                        {"text": "By cutting down trees and removing the plants that hold the soil.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is a positive human activity that can help to restore forests?",
+                    "answerOptions": [
+                        {"text": "Logging and timber harvesting.", "isCorrect": false},
+                        {"text": "Planting trees in areas where they have been cut down.", "isCorrect": true},
+                        {"text": "Building more roads through the forest.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way to protect and appreciate animals in our local community?",
+                    "answerOptions": [
+                        {"text": "Hunting them for sport.", "isCorrect": false},
+                        {"text": "Feeding them human food that may be bad for them.", "isCorrect": false},
+                        {"text": "Keeping our streets clean so they don't eat dangerous rubbish.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to reduce electricity use and help the environment?",
+                    "answerOptions": [
+                        {"text": "Leaving lights on when you leave a room.", "isCorrect": false},
+                        {"text": "Using a fan instead of an air conditioner on a cool day.", "isCorrect": true},
+                        {"text": "Using a lot of electronic gadgets at the same time.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is the result of human pollution on fish and other sea creatures?",
+                    "answerOptions": [
+                        {"text": "It helps them to grow faster.", "isCorrect": false},
+                        {"text": "It makes their water clean and clear.", "isCorrect": false},
+                        {"text": "They can get sick or die from eating plastic and toxins.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is a major way humans are unique from birds?",
+                    "answerOptions": [
+                        {"text": "Humans can make sounds.", "isCorrect": false},
+                        {"text": "Humans have a conscience and can make moral decisions.", "isCorrect": true},
+                        {"text": "Humans live in groups.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one simple human activity that can have a big positive effect on the environment?",
+                    "answerOptions": [
+                        {"text": "Leaving rubbish on the ground.", "isCorrect": false},
+                        {"text": "Using a lot of water for baths.", "isCorrect": false},
+                        {"text": "Picking up rubbish from the street and putting it in a bin.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "According to the RME topics, which of these shows the uniqueness of a cow?",
+                    "answerOptions": [
+                        {"text": "It can build a house.", "isCorrect": false},
+                        {"text": "It provides milk for humans.", "isCorrect": true},
+                        {"text": "It has two legs.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to reduce waste from paper?",
+                    "answerOptions": [
+                        {"text": "Throwing away paper after one use.", "isCorrect": false},
+                        {"text": "Using both sides of a piece of paper.", "isCorrect": true},
+                        {"text": "Burning paper that is no longer needed.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can human activities affect the ozone layer?",
+                    "answerOptions": [
+                        {"text": "By adding chemicals that create a hole in it.", "isCorrect": true},
+                        {"text": "By planting more trees and flowers.", "isCorrect": false},
+                        {"text": "By using less plastic.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way humans can appreciate the uniqueness of a lion?",
+                    "answerOptions": [
+                        {"text": "By hunting it to extinction.", "isCorrect": false},
+                        {"text": "By helping to protect its habitat.", "isCorrect": true},
+                        {"text": "By building a zoo where it can be seen.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to prevent water pollution in our homes?",
+                    "answerOptions": [
+                        {"text": "Pouring old cooking oil down the kitchen sink.", "isCorrect": false},
+                        {"text": "Throwing rubbish from the house into a nearby river.", "isCorrect": false},
+                        {"text": "Using eco-friendly cleaning products that do not harm the environment.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is the result of humans littering in public places?",
+                    "answerOptions": [
+                        {"text": "It makes the environment look clean and tidy.", "isCorrect": false},
+                        {"text": "It causes germs to grow and can make people and animals sick.", "isCorrect": true},
+                        {"text": "It helps plants to grow faster and healthier.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can humans protect a bird's nest in their garden?",
+                    "answerOptions": [
+                        {"text": "By taking the eggs out to look at them.", "isCorrect": false},
+                        {"text": "By keeping a safe distance and not disturbing the nest.", "isCorrect": true},
+                        {"text": "By bringing the nest inside the house.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way human activities can cause climate change?",
+                    "answerOptions": [
+                        {"text": "By breathing out carbon dioxide.", "isCorrect": false},
+                        {"text": "By recycling glass bottles.", "isCorrect": false},
+                        {"text": "By burning fossil fuels like petrol and coal.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is a positive effect of human activities on a community's environment?",
+                    "answerOptions": [
+                        {"text": "Organizing a community clean-up day.", "isCorrect": true},
+                        {"text": "Dumping old tyres and electronics in a field.", "isCorrect": false},
+                        {"text": "Leaving the water tap running for a long time.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can humans appreciate the uniqueness of trees and plants?",
+                    "answerOptions": [
+                        {"text": "By chopping them down for no reason.", "isCorrect": false},
+                        {"text": "By learning about the different types of plants and their uses.", "isCorrect": true},
+                        {"text": "By throwing rubbish at them.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What does 'uniqueness of humankind' refer to?",
+                    "answerOptions": [
+                        {"text": "The fact that all humans look the same.", "isCorrect": false},
+                        {"text": "The special qualities and abilities that set humans apart from other creatures.", "isCorrect": true},
+                        {"text": "The belief that humans are the only creatures on Earth.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to reduce waste from food?",
+                    "answerOptions": [
+                        {"text": "Only buying and cooking the amount of food you need.", "isCorrect": true},
+                        {"text": "Throwing away leftover food.", "isCorrect": false},
+                        {"text": "Leaving food to rot in a plastic bag.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one negative effect of pollution on the soil?",
+                    "answerOptions": [
+                        {"text": "It helps the soil to grow stronger.", "isCorrect": false},
+                        {"text": "It can kill the small creatures and plants living in it.", "isCorrect": true},
+                        {"text": "It makes the soil very fertile.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can humans show appreciation for the unique role of bees in the environment?",
+                    "answerOptions": [
+                        {"text": "By destroying their hives.", "isCorrect": false},
+                        {"text": "By using chemicals that kill them when they pollinate flowers.", "isCorrect": false},
+                        {"text": "By planting flowers for them to pollinate.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is the meaning of 'B4 1.2.1. Explain the effects of human activities on the environment'?",
+                    "answerOptions": [
+                        {"text": "To forget about how humans affect the environment.", "isCorrect": false},
+                        {"text": "To understand the consequences, both good and bad, of what humans do to the world.", "isCorrect": true},
+                        {"text": "To only focus on the negative effects of human actions.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to reduce air pollution from cars?",
+                    "answerOptions": [
+                        {"text": "Walking or riding a bicycle for short distances.", "isCorrect": true},
+                        {"text": "Keeping a car's engine running when it is not moving.", "isCorrect": false},
+                        {"text": "Driving a car for every single trip, no matter how short.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How do humans show appreciation for the uniqueness of a mountain?",
+                    "answerOptions": [
+                        {"text": "By mining it until it is gone.", "isCorrect": false},
+                        {"text": "By protecting it from littering and building too many roads on it.", "isCorrect": true},
+                        {"text": "By writing our names all over it.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one result of human actions on biodiversity?",
+                    "answerOptions": [
+                        {"text": "It helps to increase the number of different plants and animals.", "isCorrect": false},
+                        {"text": "It can lead to the extinction of some species.", "isCorrect": true},
+                        {"text": "It makes all animals and plants the same.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How is a human's body unique from a frog's body?",
+                    "answerOptions": [
+                        {"text": "The human body is designed to live on both land and water.", "isCorrect": false},
+                        {"text": "The human body is designed to stand upright on two feet.", "isCorrect": true},
+                        {"text": "The human body has a head, body, and limbs.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way humans can properly dispose of e-waste (electronic waste)?",
+                    "answerOptions": [
+                        {"text": "Throwing old phones and computers in the regular dustbin.", "isCorrect": false},
+                        {"text": "Burning the e-waste in an open space.", "isCorrect": false},
+                        {"text": "Taking it to a special recycling centre for electronics.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What does the creation story teach us about God as the Creator?",
+                    "answerOptions": [
+                        {"text": "That God is a being with unlimited power.", "isCorrect": true},
+                        {"text": "That God is a man with a large beard.", "isCorrect": false},
+                        {"text": "That God only created the things we can see.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a way to appreciate the uniqueness of a butterfly?",
+                    "answerOptions": [
+                        {"text": "Chasing and catching it to keep in a jar.", "isCorrect": false},
+                        {"text": "Admiring its colours and watching it pollinate flowers.", "isCorrect": true},
+                        {"text": "Using a lot of pesticides in the garden.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one way human activities can cause the environment to become very hot?",
+                    "answerOptions": [
+                        {"text": "By generating a lot of electricity in our homes.", "isCorrect": false},
+                        {"text": "By cutting down trees and replacing them with concrete buildings.", "isCorrect": true},
+                        {"text": "By wearing too many clothes in the sun.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one positive effect of human activities on wildlife?",
+                    "answerOptions": [
+                        {"text": "Protecting endangered animals in national parks.", "isCorrect": true},
+                        {"text": "Littering in the wild.", "isCorrect": false},
+                        {"text": "Building roads that cut through animal migration paths.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can humans show appreciation for the gift of the ocean?",
+                    "answerOptions": [
+                        {"text": "By throwing all our plastic rubbish into it.", "isCorrect": false},
+                        {"text": "By fishing all the fish out of it.", "isCorrect": false},
+                        {"text": "By organizing clean-ups to remove litter from the beaches and water.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is one way to reduce noise pollution from human activities?",
+                    "answerOptions": [
+                        {"text": "Playing loud music with speakers.", "isCorrect": false},
+                        {"text": "Keeping the TV and music volume low.", "isCorrect": true},
+                        {"text": "Using noisy machines at night.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a positive effect of building dams on rivers?",
+                    "answerOptions": [
+                        {"text": "It can provide clean electricity from water.", "isCorrect": true},
+                        {"text": "It can block fish from swimming up and down the river.", "isCorrect": false},
+                        {"text": "It can cause the water to become polluted with chemicals.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is a unique characteristic of a spider?",
+                    "answerOptions": [
+                        {"text": "It can produce silk to make a web.", "isCorrect": true},
+                        {"text": "It has four legs.", "isCorrect": false},
+                        {"text": "It can fly in the air.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "Which of these is a negative effect of human farming on the soil?",
+                    "answerOptions": [
+                        {"text": "The soil becomes very rich and fertile.", "isCorrect": false},
+                        {"text": "The overuse of a field can remove all the nutrients from the soil.", "isCorrect": true},
+                        {"text": "It creates a safe place for insects to live.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How do humans show appreciation for the sun as a part of creation?",
+                    "answerOptions": [
+                        {"text": "By polluting the air so the sun cannot be seen.", "isCorrect": false},
+                        {"text": "By using its energy for solar panels to create electricity.", "isCorrect": true},
+                        {"text": "By ignoring it completely.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "What is one effect of human activities on a river that can harm the fish?",
+                    "answerOptions": [
+                        {"text": "Protecting the river banks with trees.", "isCorrect": false},
+                        {"text": "Dumping rubbish and industrial waste into it.", "isCorrect": true},
+                        {"text": "Building a dam to create a lake.", "isCorrect": false}
+                    ]
+                },
+                {
+                    "question": "How can humans demonstrate their responsibility as caretakers of the Earth?",
+                    "answerOptions": [
+                        {"text": "By using all of the Earth's resources without thinking of the future.", "isCorrect": false},
+                        {"text": "By leaving the planet in a worse condition than we found it.", "isCorrect": false},
+                        {"text": "By taking care of the environment for future generations.", "isCorrect": true}
+                    ]
+                },
+                {
+                    "question": "What is a unique characteristic of a dolphin?",
+                    "answerOptions": [
+                        {"text": "It can live in the air and on land.", "isCorrect": false},
+                        {"text": "It has fur and can fly.", "isCorrect": false},
+                        {"text": "It can communicate using clicks and whistles in the water.", "isCorrect": true}
+                    ]
+                }
+            ]
+        };
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = '';
+
+        const introSection = document.getElementById('intro-section');
+        const questionSection = document.getElementById('question-section');
+        const resultsSection = document.getElementById('results-section');
+        const nameInput = document.getElementById('nameInput');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const finalScore = document.getElementById('final-score');
+        const scoreComment = document.getElementById('score-comment');
+
+        function startQuiz() {
+            userName = nameInput.value.trim();
+            if (userName === '') {
+                // Using a custom modal-like message for better UX than alert()
+                showTemporaryMessage("Please tell me your name first!", 2000, 'error');
+                return;
+            }
+            introSection.classList.add('hidden');
+            questionSection.classList.remove('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex < quizData.questions.length) {
+                const currentQuestion = quizData.questions[currentQuestionIndex];
+                questionNumber.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.questions.length}`;
+                questionText.textContent = currentQuestion.question;
+                optionsContainer.innerHTML = ''; // Clear previous options
+
+                currentQuestion.answerOptions.forEach((optionData, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = optionData.text;
+                    button.classList.add('option-button');
+                    button.addEventListener('click', () => checkAnswer(optionData.isCorrect, button));
+                    optionsContainer.appendChild(button);
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        function checkAnswer(isCorrect, clickedButton) {
+            // Disable all option buttons to prevent multiple clicks
+            Array.from(optionsContainer.children).forEach(button => button.disabled = true);
+
+            if (isCorrect) {
+                score++;
+                clickedButton.classList.add('correct');
+                showTemporaryMessage("🌟 Correct! Awesome! 🌟", 1000, 'success');
+            } else {
+                clickedButton.classList.add('incorrect');
+                showTemporaryMessage("😅 Not quite, keep trying! 😅", 1000, 'error');
+            }
+            
+            currentQuestionIndex++;
+            setTimeout(() => {
+                displayQuestion();
+            }, 1200); // Wait a bit for the animation/message to show
+        }
+        
+        function skipQuestion() {
+            showTemporaryMessage("⏭️ Question Skipped! ⏭️", 1000, 'info');
+            // Disable buttons for a moment, similar to answering
+            Array.from(optionsContainer.children).forEach(button => button.disabled = true);
+            currentQuestionIndex++;
+            setTimeout(() => {
+                displayQuestion();
+            }, 1200); // Wait for the skip message
+        }
+
+        function showResults() {
+            questionSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            
+            const totalQuestions = quizData.questions.length;
+            const percentage = (score / totalQuestions) * 100;
+            finalScore.textContent = `${percentage.toFixed(0)}%`;
+            
+            let comment = '';
+            if (percentage >= 90) {
+                comment = `Absolutely sensational, ${userName}! You're a true RME master! 🎉`;
+            } else if (percentage >= 70) {
+                comment = `Fantastic job, ${userName}! You really know your RME topics! Keep shining! ✨`;
+            } else if (percentage >= 50) {
+                comment = `Well done, ${userName}! You're on the right track! A little more practice and you'll be a pro! 👍`;
+            } else {
+                comment = `Great effort, ${userName}! Every try makes you smarter! Let's review and try again, you can do it! 💪`;
+            }
+            scoreComment.textContent = comment;
+        }
+
+        // --- Custom Message Box ---
+        function showTemporaryMessage(message, duration, type) {
+            let messageBox = document.getElementById('message-box');
+            if (!messageBox) {
+                messageBox = document.createElement('div');
+                messageBox.id = 'message-box';
+                document.body.appendChild(messageBox);
+            }
+            messageBox.textContent = message;
+            messageBox.className = 'message-box show ' + type; // Add type for styling
+
+            // Basic styling for the message box
+            messageBox.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                padding: 20px 30px;
+                border-radius: 15px;
+                font-size: 1.5em;
+                font-weight: bold;
+                color: #fff;
+                z-index: 1000;
+                opacity: 0;
+                transition: opacity 0.5s ease-in-out;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+            if (type === 'success') {
+                messageBox.style.backgroundColor = '#4CAF50';
+            } else if (type === 'error') {
+                messageBox.style.backgroundColor = '#F44336';
+            } else if (type === 'info') {
+                 messageBox.style.backgroundColor = '#2196F3';
+            }
+            
+            setTimeout(() => {
+                messageBox.style.opacity = 1;
+            }, 50); // Small delay to trigger transition
+
+            setTimeout(() => {
+                messageBox.style.opacity = 0;
+                setTimeout(() => {
+                    messageBox.remove();
+                }, 500); // Remove after fading out
+            }, duration);
+        }
+
+    </script>
+
+</body>
+</html>
